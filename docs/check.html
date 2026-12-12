@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>LiveLoot - בדיקת LIVE Studio</title>
+<style>
+  html, body { margin: 0; background: #15102A; color: #F6F1E7; font-family: Arial, sans-serif; }
+  body { padding: 24px; }
+  h1 { margin: 0 0 14px; font-size: 34px; color: #FFD23F; }
+  .row { font-size: 24px; margin: 8px 0; line-height: 1.35; }
+  .ok { color: #3DD68C; font-weight: bold; }
+  .bad { color: #FF5470; font-weight: bold; }
+  .ua { direction: ltr; text-align: left; font-size: 16px; color: #CFC6E6; margin-top: 16px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>בדיקת LiveLoot ל-LIVE Studio</h1>
+<div id="out" class="row">אם רואים רק את השורה הזאת, הדפדפן של LIVE Studio לא מריץ קוד בכלל.</div>
+<div id="ua" class="ua"></div>
+<script>
+// כתוב בכוונה ב-JavaScript ישן, כדי שירוץ גם בדפדפן ישן מאוד
+(function () {
+  var ua = navigator.userAgent || '';
+  var m = ua.match(/Chrom(?:e|ium)\/(\d+)/);
+  var ver = m ? parseInt(m[1], 10) : 0;
+  var edge = /Edg\//.test(ua);
+  function test(code) { try { new Function(code); return true; } catch (e) { return false; } }
+  var rows = [];
+  function row(label, good, text) {
+    rows.push('<div class="row">' + label + ': <span class="' + (good ? 'ok' : 'bad') + '">' + text + '</span></div>');
+  }
+  row('גרסת הדפדפן', ver >= 90, ver ? ('Chromium ' + ver + (edge ? ' (WebView2)' : '')) : 'לא ידוע');
+  row('קוד חדש (?.)', test('var a = {}; return a?.b;'), test('var a = {}; return a?.b;') ? 'עובד' : 'לא עובד');
+  row('replaceAll', typeof ''.replaceAll === 'function', typeof ''.replaceAll === 'function' ? 'עובד' : 'לא עובד');
+  row('WebSocket', typeof WebSocket !== 'undefined', typeof WebSocket !== 'undefined' ? 'עובד' : 'לא עובד');
+  row('גודל המקור', window.innerWidth > 50 && window.innerHeight > 50, window.innerWidth + ' × ' + window.innerHeight);
+  document.getElementById('out').innerHTML = rows.join('');
+  document.getElementById('ua').textContent = ua;
+})();
+</script>
+</body>
+</html>
